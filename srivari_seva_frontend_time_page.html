@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Srivari Seva Booking</title>
+<style>
+:root{--purple:#65349a;--purple-dark:#552783;--pink:#fff1f2;--green:#59b51b;--yellow:#ffc400;--red:#b00020;--blue:#12afd0;--grey:#c9c9c9;--ink:#172b36;--muted:#777b80;--white:#fff;--shadow:0 9px 25px rgba(40,25,55,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--pink)}
+.topbar{min-height:82px;background:var(--purple);color:#fff;display:flex;align-items:center;gap:14px;padding:18px clamp(18px,5vw,54px);font-size:clamp(22px,3vw,29px);font-weight:700;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0001}
+.back-arrow{border:0;color:#fff;background:transparent;font-size:34px;line-height:1;cursor:pointer;padding:0}
+main{width:min(900px,100%);margin:0 auto;padding:28px 20px 55px}.page{display:none}.page.active{display:block}
+h1{font-size:clamp(25px,4vw,33px);margin:4px 0 22px}.subheading,.instruction{color:var(--muted);line-height:1.5;margin:0 0 20px}
+.calendar-panel,.person-card,.summary-card{background:#fff;border-radius:24px;box-shadow:var(--shadow)}
+.calendar-panel{padding:clamp(16px,4vw,30px)}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
+.month-title{font-size:24px;font-weight:700;text-align:center;flex:1}.month-btn{border:0;border-radius:50%;width:40px;height:40px;color:#fff;background:var(--purple);font-size:24px;cursor:pointer}
+.weekdays,.days-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.weekdays{color:#697078;font-weight:700;margin-bottom:8px}.weekdays div{padding:9px 0}
+.day{height:49px;margin:2px;border:0;border-radius:0;background:var(--green);color:#fff;font-size:17px;font-weight:700;cursor:pointer;transition:.12s}
+.day.empty{background:transparent;cursor:default}.day.status-yellow{background:var(--yellow);color:#18252c}.day.status-red{background:var(--red)}.day.status-blue{background:var(--blue)}.day.status-purple{background:var(--purple)}.day.status-grey{background:var(--grey);color:#555;cursor:not-allowed}
+.day.selected{outline:3px solid #202b33;outline-offset:-4px;box-shadow:inset 0 0 0 2px #fff}.day:not(.empty):not(:disabled):hover{filter:brightness(.92)}
+.legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:23px;color:#666;font-size:14px}.legend span{display:inline-flex;align-items:center;gap:8px}.dot{width:14px;height:14px;display:inline-block;border-radius:50%}.dot.green{background:var(--green)}.dot.yellow{background:var(--yellow)}.dot.red{background:var(--red)}.dot.blue{background:var(--blue)}.dot.purple{background:var(--purple)}.dot.grey{background:var(--grey)}
+.selected-date{min-height:22px;color:var(--purple);font-weight:700;margin:18px 0 0}
+.field-row{margin-top:24px}.field-row label{display:block;color:#666;font-size:17px;margin-bottom:9px}.select-wrap select{width:100%;max-width:100%;height:55px;padding:0 15px;border:0;border-bottom:2px solid #aaa;background:#fff;color:var(--ink);font-size:18px;outline-color:var(--purple)}
+.terms{display:flex;align-items:flex-start;gap:12px;margin:25px 4px 0;color:#50545a;line-height:1.45;font-size:15px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 23px;width:23px;height:23px;margin:1px 0 0;border:2px solid #aaa;border-radius:5px;background:#fff;cursor:pointer;position:relative}
+input[type=checkbox]:checked{background:var(--purple);border-color:var(--purple)}input[type=checkbox]:checked:after{content:"✓";color:#fff;font-size:17px;font-weight:700;position:absolute;left:3px;top:-2px}
+.actions{display:flex;justify-content:center;gap:18px;margin-top:32px}.btn{min-width:180px;padding:14px 28px;border-radius:40px;border:2px solid var(--purple);background:var(--purple);color:#fff;font-size:18px;font-weight:700;cursor:pointer}.btn:hover{background:var(--purple-dark)}.btn.secondary{background:transparent;color:var(--purple);border-color:#c9b8d7}.btn:disabled{opacity:.45;cursor:not-allowed}
+.people-list{display:grid;gap:17px}.person-card{display:grid;grid-template-columns:28px 1fr;gap:12px 14px;align-items:start;padding:20px 22px}.person-select{grid-row:1 / span 2;margin-top:4px!important}.person-number{font-size:22px;font-weight:700}.person-details{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;color:#161b20;font-size:17px;line-height:1.3}.person-details .name{font-size:20px;font-weight:600}.person-details .wide{grid-column:1 / -1}
+.summary-card{padding:12px 24px}.summary-row{display:flex;align-items:center;gap:18px;padding:17px 4px;border-bottom:1px solid #eee}.summary-row:last-child{border-bottom:0}.summary-row .person-number{color:var(--purple);min-width:25px}.summary-row .person-name{font-size:18px;flex:1}.summary-row .summary-meta{font-size:14px;color:#777}
+.timer-result{text-align:center;margin-top:22px;color:var(--purple);font-size:20px;font-weight:700}
+.time-page{min-height:calc(100vh - 165px);display:none;align-items:center;justify-content:center;text-align:center}
+.time-page.active{display:flex}
+.time-display{width:100%;padding:36px 20px}
+.time-check{width:76px;height:76px;margin:0 auto 25px;border-radius:50%;display:grid;place-items:center;background:var(--purple);color:#fff;font-size:42px;font-weight:700}
+.time-caption{color:var(--muted);font-size:17px;margin:0 0 12px}
+.time-display h1{color:var(--ink);margin:0 0 18px}
+.time-value{color:var(--purple);font-size:clamp(42px,9vw,72px);font-weight:700;letter-spacing:-1px}
+.modal-backdrop{position:fixed;inset:0;z-index:20;background:#140c1c73;display:none;align-items:center;justify-content:center;padding:20px}.modal-backdrop.show{display:flex}.modal{width:min(420px,100%);background:#fff;border-radius:22px;padding:28px;text-align:center;box-shadow:0 20px 60px #0003}.modal h2{margin:0 0 10px;color:var(--purple)}.modal p{color:#555;line-height:1.5;margin-bottom:22px}.modal .btn{min-width:120px;padding:11px 28px}
+@media(max-width:600px){.topbar{min-height:74px}main{padding:22px 13px 42px}.calendar-panel{padding:13px 8px;border-radius:19px}.day{height:43px;margin:1px;font-size:15px}.month-title{font-size:20px}.person-card{padding:17px 14px;gap:10px}.person-details{font-size:15px;gap:7px 10px}.person-details .name{font-size:18px}.actions{flex-direction:column-reverse;align-items:stretch}.btn{width:100%}.legend{gap:10px 14px;font-size:13px}}
+</style>
+</head>
+<body>
+<header class="topbar"><button class="back-arrow" id="backButton" aria-label="Go back">←</button><span>Srivari Seva</span></header>
+<main>
+<section class="page active" id="datePage">
+<h1>Select Seva Date</h1>
+<p class="subheading">Choose an available date from the calendar.</p>
+<div class="calendar-panel">
+ <div class="calendar-head"><button class="month-btn" id="prevMonth" aria-label="Previous month">‹</button><div class="month-title" id="monthTitle"></div><button class="month-btn" id="nextMonth" aria-label="Next month">›</button></div>
+ <div class="weekdays"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
+ <div class="days-grid" id="daysGrid"></div>
+ <div class="legend">
+  <span><i class="dot green"></i>Available</span><span><i class="dot red"></i>Quota is Full</span>
+  <span><i class="dot blue"></i>Quota Not Released</span><span><i class="dot yellow"></i>Filling Fast</span>
+  <span><i class="dot grey"></i>Slot Not Available</span><span><i class="dot purple"></i>Not Released</span>
+ </div>
+ <p class="selected-date" id="selectedDateText">No date selected</p>
+</div>
+<div class="field-row"><label for="pilgrimCount">Number of Pilgrims</label><div class="select-wrap"><select id="pilgrimCount">
+<option>10</option><option>11</option><option>12</option><option selected>13</option><option>14</option><option>15</option>
+</select></div></div>
+<label class="terms"><input type="checkbox" id="termsCheck"><span>I have read and agree to the terms and conditions. I confirm that the details provided are correct and I will follow the Seva guidelines.</span></label>
+<div class="actions"><button class="btn secondary" id="resetDate">Clear</button><button class="btn" id="dateContinue" disabled>Continue</button></div>
+</section>
+<section class="page" id="peoplePage">
+<h1>People Information</h1><p class="instruction">Select each person's checkbox. A confirmation message will appear whenever you select a person.</p>
+<div class="people-list" id="peopleList"></div>
+<div class="actions"><button class="btn secondary" id="peopleBack">Back</button><button class="btn" id="peopleContinue" disabled>Continue</button></div>
+</section>
+<section class="page" id="confirmPage">
+<h1>Review People</h1><p class="instruction">Review the selected members below, then confirm your booking.</p>
+<div class="summary-card" id="summaryList"></div>
+<div class="actions"><button class="btn secondary" id="summaryBack">Back</button><button class="btn" id="confirmButton">Confirm</button></div>
+<div class="timer-result" id="timerResult" aria-live="polite"></div>
+</section>
+
+<section class="page time-page" id="timePage">
+  <div class="time-display">
+    <div class="time-check">✓</div>
+    <p class="time-caption">Your Seva selection is complete</p>
+    <h1>Time Taken</h1>
+    <div class="time-value" id="finalTime" aria-live="polite">0 seconds</div>
+  </div>
+</section>
+</main>
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><h2 id="modalTitle">Person selected</h2><p id="modalMessage"></p><button class="btn" id="modalOkay">Okay</button></div></div>
+<script>
+const samplePeople=[
+ ["Team leader","Female","14/03/1998","XXXXXX4821","28 yrs","XXXXXXXX7312"],
+ ["Person1","Female","22/08/1995","XXXXXX1934","31 yrs","XXXXXXXX2846"],
+ ["Person2","Female","09/06/2005","XXXXXX5605","21 yrs","XXXXXXXX3987"],
+ ["Person3","Male","17/11/1989","XXXXXX6217","37 yrs","XXXXXXXX1508"],
+ ["Person4","Female","06/01/1981","XXXXXX5213","45 yrs","XXXXXXXX1508"],
+ ["Person5","Male","12/04/1992","XXXXXX3478","34 yrs","XXXXXXXX7621"],
+ ["Person6","Female","28/02/2000","XXXXXX9081","26 yrs","XXXXXXXX4356"],
+ ["Person7","Male","03/07/1987","XXXXXX6724","39 yrs","XXXXXXXX9182"],
+ ["Person8","Female","19/12/1999","XXXXXX1159","27 yrs","XXXXXXXX6240"],
+ ["Person9","Male","25/05/1994","XXXXXX7832","32 yrs","XXXXXXXX3071"],
+ ["Person10","Female","11/09/1991","XXXXXX4420","35 yrs","XXXXXXXX8156"],
+ ["Person11","Male","08/02/1985","XXXXXX2931","41 yrs","XXXXXXXX6402"],
+ ["Person12","Female","30/10/2002","XXXXXX7506","24 yrs","XXXXXXXX1298"],
+ ["Person13","Male","16/06/1997","XXXXXX8642","29 yrs","XXXXXXXX5720"],
+ ["Person14","Female","04/04/1990","XXXXXX3175","36 yrs","XXXXXXXX9034"]
+];
+let chosenDate=null,timerStartedAt=null,viewMonth=new Date(2027,0,1),modalOpen=false;
+const selectedPeople=new Set();
+const pages={date:document.getElementById('datePage'),people:document.getElementById('peoplePage'),confirm:document.getElementById('confirmPage'),time:document.getElementById('timePage')};
+function showPage(name){Object.values(pages).forEach(p=>p.classList.remove('active'));pages[name].classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function statusFor(day){const pattern=['green','green','green','yellow','green','green','green','green','green','yellow','yellow','yellow','green','green','green','green','red','red','red','green','green','green','green','green','yellow','purple','green','green','green','green','green'];return pattern[(day-1)%pattern.length];}
+function renderCalendar(){
+ const y=viewMonth.getFullYear(),m=viewMonth.getMonth();document.getElementById('monthTitle').textContent=viewMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ const grid=document.getElementById('daysGrid');grid.innerHTML='';const first=new Date(y,m,1).getDay(),total=new Date(y,m+1,0).getDate();
+ for(let i=0;i<first;i++){const blank=document.createElement('div');blank.className='day empty';grid.appendChild(blank);}
+ for(let d=1;d<=total;d++){const b=document.createElement('button'),date=new Date(y,m,d),key=[y,String(m+1).padStart(2,'0'),String(d).padStart(2,'0')].join('-'),status=statusFor(d);b.className='day status-'+status;b.textContent=d;b.setAttribute('aria-label',date.toDateString()+' '+status);if(chosenDate===key)b.classList.add('selected');if(status!=='green')b.disabled=true;b.addEventListener('click',()=>{chosenDate=key;timerStartedAt=Date.now();document.getElementById('selectedDateText').textContent='Selected date: '+date.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});updateDateContinue();renderCalendar();});grid.appendChild(b);}
+}
+function updateDateContinue(){document.getElementById('dateContinue').disabled=!(chosenDate&&document.getElementById('termsCheck').checked);}
+document.getElementById('prevMonth').onclick=()=>{viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()-1,1);renderCalendar();};
+document.getElementById('nextMonth').onclick=()=>{viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()+1,1);renderCalendar();};
+document.getElementById('termsCheck').onchange=updateDateContinue;
+document.getElementById('resetDate').onclick=()=>{chosenDate=null;timerStartedAt=null;document.getElementById('termsCheck').checked=false;document.getElementById('selectedDateText').textContent='No date selected';updateDateContinue();renderCalendar();};
+function renderPeople(){
+ const count=Number(document.getElementById('pilgrimCount').value),list=document.getElementById('peopleList');list.innerHTML='';
+ for(let i=0;i<count;i++){const p=samplePeople[i],row=document.createElement('div');row.className='person-card';
+ const cb=document.createElement('input');cb.type='checkbox';cb.className='person-select';cb.checked=selectedPeople.has(i);cb.setAttribute('aria-label','Select person '+(i+1));
+ cb.onchange=()=>{if(cb.checked){selectedPeople.add(i);document.getElementById('modalTitle').textContent='Person '+(i+1)+' selected';document.getElementById('modalMessage').textContent='You have selected '+p[0]+'. Click Okay to continue.';document.getElementById('modalBackdrop').classList.add('show');modalOpen=true;}else selectedPeople.delete(i);updatePeopleContinue();};
+ const number=document.createElement('span');number.className='person-number';number.textContent=i+1;
+ const details=document.createElement('div');details.className='person-details';
+ const fields=[['name',p[0]],['',p[1]],['', 'DOB: '+p[2]],['','XXXXXX'+p[3].slice(-4)],['',p[4]],['wide',p[5]]];
+ fields.forEach(([cls,val])=>{const s=document.createElement('span');if(cls)s.className=cls;s.textContent=val;details.appendChild(s);});
+ row.append(cb,number,details);list.appendChild(row);
+ }updatePeopleContinue();
+}
+function updatePeopleContinue(){const count=Number(document.getElementById('pilgrimCount').value);document.getElementById('peopleContinue').disabled=selectedPeople.size!==count;}
+document.getElementById('modalOkay').onclick=()=>{document.getElementById('modalBackdrop').classList.remove('show');modalOpen=false;};
+document.getElementById('dateContinue').onclick=()=>{selectedPeople.clear();renderPeople();showPage('people');};
+document.getElementById('peopleBack').onclick=()=>showPage('date');
+document.getElementById('peopleContinue').onclick=()=>{const summary=document.getElementById('summaryList');summary.innerHTML='';[...selectedPeople].sort((a,b)=>a-b).forEach(i=>{const p=samplePeople[i],row=document.createElement('div');row.className='summary-row';const n=document.createElement('span');n.className='person-number';n.textContent=i+1;const name=document.createElement('span');name.className='person-name';name.textContent=p[0];const meta=document.createElement('span');meta.className='summary-meta';meta.textContent=p[1];row.append(n,name,meta);summary.appendChild(row);});document.getElementById('timerResult').textContent='';document.getElementById('confirmButton').disabled=false;showPage('confirm');};
+document.getElementById('summaryBack').onclick=()=>showPage('people');
+document.getElementById('confirmButton').onclick=()=>{if(!timerStartedAt)return;const seconds=Math.floor((Date.now()-timerStartedAt)/1000);document.getElementById('finalTime').textContent=seconds+' second'+(seconds===1?'':'s');document.getElementById('confirmButton').disabled=true;showPage('time');};
+document.getElementById('backButton').onclick=()=>{if(pages.time.classList.contains('active'))showPage('confirm');else if(pages.confirm.classList.contains('active'))showPage('people');else if(pages.people.classList.contains('active'))showPage('date');};
+renderCalendar();
+</script>
+</body>
+</html>
